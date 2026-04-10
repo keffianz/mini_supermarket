@@ -1,0 +1,70 @@
+# Mini Supermarket POS System - Security Configuration
+# Place this file in the root directory as .htaccess (if using Apache)
+# This file enhances security by blocking direct access to sensitive files
+
+# Enable mod_rewrite
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Force HTTPS (uncomment if you have SSL certificate)
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Prevent directory listing
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+# Block access to sensitive files
+<FilesMatch "\.(sql|db|env|ini|config|log)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to includes and api directories from browser
+<DirectoryMatch "^/.*/(includes|api)/.*">
+    Order allow,deny
+    Deny from all
+</DirectoryMatch>
+
+# Allow only specific files to be accessed
+<Files "*.php">
+    Allow from all
+</Files>
+
+# Security headers
+<IfModule mod_headers.c>
+    # Prevent MIME type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # Enable XSS protection
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Disable client-side caching for sensitive pages
+    Header always set Cache-Control "no-cache, no-store, must-revalidate"
+    Header always set Pragma "no-cache"
+    Header always set Expires "0"
+</IfModule>
+
+# Disable PHP execution in certain directories
+<FilesMatch "\.(?:jpg|jpeg|png|gif|css|js|sql)$">
+    Allow from all
+</FilesMatch>
+
+# Limit upload file size (if applicable)
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+
+# Set PHP error reporting (for security)
+php_flag display_errors off
+php_value error_reporting E_ALL
+
+# Prevent access to hidden files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
